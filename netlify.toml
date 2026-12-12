@@ -1,0 +1,24 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/build-info"
+  to = "/.netlify/functions/build-info"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/download-latest-apk"
+  to = "/.netlify/functions/download-latest-apk"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
