@@ -1,93 +1,64 @@
-const GITHUB_API = 'https://api.github.com';
-
-function formatBytes(bytes) {
-  if (!bytes || bytes <= 0) return 'Universal APK';
-  const mb = bytes / (1024 * 1024);
-  return `${mb.toFixed(1)} MB`;
-}
-
 export default async () => {
   const token = process.env.GITHUB_TOKEN;
   const owner = process.env.GITHUB_OWNER || 'GoyDevv';
   const repo = process.env.GITHUB_REPO || 'RoModel';
-  const workflow = process.env.GITHUB_WORKFLOW_FILE || 'android-apk.yml';
-
-  const headers = {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'RoModel-Web-BuildProxy',
-    'X-GitHub-Api-Version': '2022-11-28',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+  const workflowFile = process.env.GITHUB_WORKFLOW_FILE || 'android-apk.yml';
 
   if (!token) {
-    return new Response(
-      JSON.stringify({
-        available: false,
-        status: 'unconfigured',
-        message: 'Build server token not configured yet.',
-      }),
-      {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store',
-        },
-      }
+    return Response.json(
+      { error: 'Build service not configured yet.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'RoModel-Web',
+  };
+
   try {
     const runsRes = await fetch(
-      `${GITHUB_API}/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?status=success&per_page=1`,
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflowFile}/runs?status=success&per_page=1`,
       { headers }
     );
 
     if (!runsRes.ok) {
-      return new Response(
-        JSON.stringify({ available: false, status: 'upstream_error' }),
-        { status: 502, headers: { 'Content-Type': 'application/json' } }
-      );
+      return Response.json({ error: 'Unable to query latest build.' }, { status: 502 });
     }
 
     const runsData = await runsRes.json();
     const latestRun = runsData.workflow_runs?.[0];
     if (!latestRun) {
-      return new Response(
-        JSON.stringify({ available: false, status: 'no_builds' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
+      return Response.json({ error: 'No successful builds available yet.' }, { status: 404 });
     }
 
-    const artRes = await fetch(latestRun.artifacts_url, { headers });
-    const artData = artRes.ok ? await artRes.json() : { artifacts: [] };
-    const artifacts = (artData.artifacts || []).filter((a) => !a.expired);
+    const artifactsRes = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/runs/${latestRun.id}/artifacts?per_page=10`,
+      { headers }
+    );
+    const artifactsData = artifactsRes.ok ? await artifactsRes.json() : { artifacts: [] };
+    const artifacts = (artifactsData.artifacts || []).filter((a) => !a.expired);
     const apkArtifact =
-      artifacts.find((a) => /apk|release/i.test(a.name)) || artifacts[0];
+      artifacts.find((a) => a.name.toLowerCase().includes('apk')) || artifacts[0] || null;
 
-    return new Response(
-      JSON.stringify({
-        available: Boolean(apkArtifact),
+    return Response.json(
+      {
         buildNumber: latestRun.run_number,
-        shortSha: (latestRun.head_sha || '').slice(0, 7),
-        updatedAt: latestRun.updated_at || latestRun.created_at,
-        sizeBytes: apkArtifact?.size_in_bytes || 0,
-        sizeFormatted: formatBytes(apkArtifact?.size_in_bytes),
-        artifactName: apkArtifact?.name || 'RoModel-Universal-APK',
-        minAndroid: 'Android 8.0+',
-        arch: 'Universal (arm64-v8a • armeabi-v7a • x86_64)',
-      }),
+        shortSha: latestRun.head_sha ? latestRun.head_sha.slice(0, 7) : null,
+        updatedAt: latestRun.updated_at,
+        sizeBytes: apkArtifact?.size_in_bytes ?? null,
+        artifactReady: Boolean(apkArtifact),
+      },
       {
         status: 200,
         headers: {
-          'Content-Type': 'application/json',
           'Cache-Control': 'public, max-age=60, s-maxage=60',
         },
       }
     );
   } catch {
-    return new Response(
-      JSON.stringify({ available: false, status: 'error' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return Response.json({ error: 'Build status temporarily unavailable.' }, { status: 500 });
   }
 };

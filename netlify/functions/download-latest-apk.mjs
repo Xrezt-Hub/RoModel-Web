@@ -1,97 +1,88 @@
 import { unzipSync } from 'fflate';
 
-const GITHUB_API = 'https://api.github.com';
-
 export default async () => {
   const token = process.env.GITHUB_TOKEN;
   const owner = process.env.GITHUB_OWNER || 'GoyDevv';
   const repo = process.env.GITHUB_REPO || 'RoModel';
-  const workflow = process.env.GITHUB_WORKFLOW_FILE || 'android-apk.yml';
+  const workflowFile = process.env.GITHUB_WORKFLOW_FILE || 'android-apk.yml';
 
   if (!token) {
-    return new Response(
-      JSON.stringify({ error: 'Download server is not configured.' }),
-      { status: 503, headers: { 'Content-Type': 'application/json' } }
+    return Response.json(
+      { error: 'Download service not configured. Add GITHUB_TOKEN in Netlify environment variables.' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
   const ghHeaders = {
-    Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${token}`,
-    'User-Agent': 'RoModel-Web-DownloadProxy',
+    Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'RoModel-Web',
   };
 
   try {
     // 1. Find latest successful workflow run
     const runsRes = await fetch(
-      `${GITHUB_API}/repos/${owner}/${repo}/actions/workflows/${encodeURIComponent(workflow)}/runs?status=success&per_page=1`,
+      `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflowFile}/runs?status=success&per_page=1`,
       { headers: ghHeaders }
     );
     if (!runsRes.ok) {
-      return new Response('Unable to fetch latest build.', { status: 502 });
+      return Response.json({ error: 'Failed to locate latest build.' }, { status: 502 });
     }
-    const runsJson = await runsRes.json();
-    const latestRun = runsJson.workflow_runs?.[0];
+
+    const runsData = await runsRes.json();
+    const latestRun = runsData.workflow_runs?.[0];
     if (!latestRun) {
-      return new Response('No successful build available yet.', { status: 404 });
+      return Response.json({ error: 'No successful builds found.' }, { status: 404 });
     }
 
     // 2. Find the APK artifact from that run
-    const artRes = await fetch(latestRun.artifacts_url, { headers: ghHeaders });
-    if (!artRes.ok) {
-      return new Response('Unable to list build artifacts.', { status: 502 });
+    const artifactsRes = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/actions/runs/${latestRun.id}/artifacts?per_page=10`,
+      { headers: ghHeaders }
+    );
+    if (!artifactsRes.ok) {
+      return Response.json({ error: 'Failed to load build artifacts.' }, { status: 502 });
     }
-    const artJson = await artRes.json();
-    const artifacts = (artJson.artifacts || []).filter((a) => !a.expired);
+
+    const artifactsData = await artifactsRes.json();
+    const validArtifacts = (artifactsData.artifacts || []).filter((a) => !a.expired);
     const apkArtifact =
-      artifacts.find((a) => /apk|release/i.test(a.name)) || artifacts[0];
+      validArtifacts.find((a) => a.name.toLowerCase().includes('apk')) || validArtifacts[0];
 
     if (!apkArtifact) {
-      return new Response('Latest build artifact has expired or is missing.', { status: 404 });
+      return Response.json({ error: 'Latest build artifact has expired or is missing.' }, { status: 404 });
     }
 
-    // 3. Request artifact archive (follow redirect manually so Authorization header is not sent to Azure Blob)
-    const zipRedirectRes = await fetch(apkArtifact.archive_download_url, {
+    // 3. Download artifact ZIP server-side (follows signed Azure blob redirect server-side only)
+    const zipRes = await fetch(apkArtifact.archive_download_url, {
       headers: ghHeaders,
-      redirect: 'manual',
+      redirect: 'follow',
     });
-
-    let zipRes = zipRedirectRes;
-    if (zipRedirectRes.status >= 300 && zipRedirectRes.status < 400) {
-      const signedUrl = zipRedirectRes.headers.get('location');
-      if (!signedUrl) {
-        return new Response('Artifact download link missing.', { status: 502 });
-      }
-      zipRes = await fetch(signedUrl);
-    }
-
     if (!zipRes.ok) {
-      return new Response('Failed to download build archive.', { status: 502 });
+      return Response.json({ error: 'Could not retrieve build archive.' }, { status: 502 });
     }
 
-    // 4. Extract the .apk file server-side so users get a direct .apk download (no .zip, no GitHub redirect)
     const zipBytes = new Uint8Array(await zipRes.arrayBuffer());
-    const entries = unzipSync(zipBytes);
-    const apkEntryName = Object.keys(entries).find((name) =>
+    const extracted = unzipSync(zipBytes);
+
+    const apkEntry = Object.entries(extracted).find(([name]) =>
       name.toLowerCase().endsWith('.apk')
     );
 
-    if (!apkEntryName) {
-      return new Response('No APK found inside latest build artifact.', { status: 500 });
+    if (!apkEntry) {
+      return Response.json({ error: 'No .apk file found inside latest build artifact.' }, { status: 404 });
     }
 
-    const apkBytes = entries[apkEntryName];
+    const [, apkBytes] = apkEntry;
     const filename = `RoModel-build-${latestRun.run_number}.apk`;
 
-    // Stream raw APK bytes directly to the browser
+    // 4. Stream raw APK bytes directly to browser (zero GitHub redirect)
+    const CHUNK_SIZE = 64 * 1024;
     const stream = new ReadableStream({
       start(controller) {
-        const chunkSize = 64 * 1024;
-        for (let offset = 0; offset < apkBytes.length; offset += chunkSize) {
-          controller.enqueue(
-            apkBytes.subarray(offset, Math.min(offset + chunkSize, apkBytes.length))
-          );
+        for (let offset = 0; offset < apkBytes.byteLength; offset += CHUNK_SIZE) {
+          controller.enqueue(apkBytes.subarray(offset, offset + CHUNK_SIZE));
         }
         controller.close();
       },
@@ -102,12 +93,15 @@ export default async () => {
       headers: {
         'Content-Type': 'application/vnd.android.package-archive',
         'Content-Disposition': `attachment; filename="${filename}"`,
-        'Content-Length': String(apkBytes.length),
-        'Cache-Control': 'no-store, max-age=0',
-        'X-RoModel-Build': String(latestRun.run_number),
+        'Content-Length': String(apkBytes.byteLength),
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
       },
     });
-  } catch {
-    return new Response('Internal error while preparing APK download.', { status: 500 });
+  } catch (err) {
+    return Response.json(
+      { error: `Build delivery error: ${err?.message || 'unknown'}` },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 };

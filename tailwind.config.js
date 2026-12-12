@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -10,7 +10,7 @@ export default {
           elevated: '#1B212E',
           border: '#232938',
           amber: '#EA7600',
-          amberGlow: '#FF9429',
+          amberGlow: '#FF9224',
           cyan: '#38BDF8',
         },
       },

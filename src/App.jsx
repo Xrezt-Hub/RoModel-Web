@@ -3,133 +3,122 @@ import {
   Box,
   Cpu,
   Download,
+  FileCode2,
   Layers,
   Lightbulb,
-  Sliders,
+  Play,
   Sparkles,
-  CheckCircle2,
   ChevronDown,
-  Smartphone,
-  FileCode2,
-  ShieldCheck,
+  CheckCircle2,
   Loader2,
-  Move3d,
+  AlertCircle,
+  Smartphone,
 } from 'lucide-react';
-import StudioViewport3D from './components/StudioViewport3D';
+import ViewportHero3D from './components/ViewportHero3D.jsx';
+import PostFxPreview from './components/PostFxPreview.jsx';
 
 const FEATURES = [
   {
     icon: Sparkles,
+    accent: 'text-[#EA7600]',
     title: 'Google Filament 1.69.5 PBR',
-    badge: 'Vulkan & GLES',
-    description:
-      'Real-time physically based rendering with Studio IBL reflections, 4-cascade 4096px shadows, and zero-GC frame pacing on mobile GPUs.',
+    desc: 'Real-time Vulkan & OpenGL ES rendering with Studio IBL reflections, Godot-compatible PBR textures, and crisp 4-cascade 4096px shadows.',
     span: 'md:col-span-2',
   },
   {
     icon: Cpu,
+    accent: 'text-[#38BDF8]',
     title: 'C++17 NDK Mesh Engine',
-    badge: 'libromodel_core.so',
-    description:
-      'Native geometry pipeline powering an 8-brush Sculpt Studio, Knife Tool plane cuts, and procedural primitives at desktop speed.',
+    desc: 'Native libromodel_core.so geometry engine featuring an 8-brush Sculpt Studio, Knife Tool, and procedural primitives.',
     span: 'md:col-span-1',
   },
   {
-    icon: Move3d,
-    title: 'R6 / R15 Rigging & Keyframes',
-    badge: 'Roblox Ready',
-    description:
-      'Official-spec R6 and R15 character templates, recursive bone hierarchies, skinning weights, and a frame-accurate keyframe timeline.',
+    icon: Play,
+    accent: 'text-[#38BDF8]',
+    title: 'R6/R15 Rigging & Timeline',
+    desc: 'Official-spec Roblox R6 & R15 character templates, bone hierarchies, skinning, and a full keyframe animation timeline.',
     span: 'md:col-span-1',
   },
   {
     icon: Lightbulb,
-    title: 'All 5 Studio Light Types + VFX',
-    badge: 'Dynamic Shadows',
-    description:
-      'Directional, Sun, Point, Spot, and Focused Spot lights with live shadow sliders alongside multi-preset particle VFX emitters.',
+    accent: 'text-[#EA7600]',
+    title: 'All 5 Light Types & VFX',
+    desc: 'Directional, Sun, Point, Spot, and Focused Spot lights with live shadow sliders plus a built-in particle VFX emitter engine.',
     span: 'md:col-span-1',
   },
   {
     icon: FileCode2,
+    accent: 'text-emerald-400',
     title: 'Universal Import & Export',
-    badge: '6+ Formats',
-    description:
-      'Import and export .obj, .stl, .glb, .rbxmx, .rbxm (v2.00 MeshPart), native .romodel projects, and offscreen PNG studio renders.',
+    desc: 'Native .romodel projects alongside .obj, .stl, .glb, .rbxmx, .rbxm (inline MeshPart v2.00), and offscreen PNG renders.',
     span: 'md:col-span-1',
   },
   {
     icon: Layers,
+    accent: 'text-[#EA7600]',
     title: 'Landscape Material You Studio',
-    badge: 'Mobile-First UX',
-    description:
-      'Recursive scene hierarchy, collapsible unlimited-precision transform inspector, Roblox-style viewport joystick, and live RAM monitor.',
+    desc: 'Recursive hierarchy explorer with visibility checkboxes, unified collapsible transform inspector, and live RAM / resolution settings.',
     span: 'md:col-span-2',
   },
 ];
 
 const SPECS = [
-  { label: 'Renderer', value: 'Google Filament 1.69.5 (Vulkan / OpenGL ES)' },
+  { label: 'UI Framework', value: 'Kotlin + Jetpack Compose (M3)' },
+  { label: '3D Renderer', value: 'Google Filament 1.69.5 (Vulkan / GLES)' },
   { label: 'Native Core', value: 'C++17 Android NDK (libromodel_core.so)' },
-  { label: 'UI Framework', value: 'Kotlin + Jetpack Compose (Material You)' },
-  { label: 'Architectures', value: 'arm64-v8a • armeabi-v7a • x86_64' },
+  { label: 'ABI Targets', value: 'arm64-v8a • armeabi-v7a • x86_64' },
 ];
 
 const FAQS = [
   {
-    q: 'Does this download the latest automated build?',
-    a: 'Yes. Every click pulls the newest compiled APK directly from our build server — no waiting for manual release tags and no external redirects.',
+    q: 'Does this always download the latest build?',
+    a: 'Yes. Every click streams the newest passing CI build APK directly from our secure build pipeline — no stale release pages or external redirects.',
   },
   {
-    q: 'Can I import models into Roblox Studio or Blender?',
-    a: 'Yes. RoModel exports standard .glb, .obj, and .stl for Blender/Godot/Unity, plus .rbxmx and .rbxm (with embedded MeshPart v2.00 geometry) for Roblox Studio.',
+    q: 'Which Android devices are supported?',
+    a: 'RoModel ships as a universal APK supporting arm64-v8a, armeabi-v7a, and x86_64 devices on Android 8.0+ with automatic Vulkan or OpenGL ES backend selection.',
   },
   {
-    q: 'What Android devices are supported?',
-    a: 'RoModel ships as a universal APK supporting Android 8.0+ across arm64-v8a, armeabi-v7a, and x86_64 with both Vulkan and OpenGL ES fallback.',
+    q: 'Can I import models into Roblox Studio?',
+    a: 'Yes. Export directly to .rbxm (with embedded MeshPart v2.00 geometry) or .rbxmx, or use standard .glb, .obj, and .stl formats for Blender, Godot, and Unity.',
   },
   {
-    q: 'How do I install the APK on Android?',
-    a: 'Tap Download RoModel APK, open the downloaded file from your notification shade or Files app, and allow installing unknown apps for your browser when prompted.',
+    q: 'Why does Android ask to allow installs from this source?',
+    a: 'Because the APK is distributed directly from the official RoModel studio site instead of the Play Store, Android prompts once to allow installing unknown apps from your browser.',
   },
 ];
 
-function timeAgo(iso) {
-  if (!iso) return 'Just updated';
-  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-  if (diffSec < 60) return 'Updated just now';
-  const mins = Math.floor(diffSec / 60);
-  if (mins < 60) return `Updated ${mins}m ago`;
+function formatBytes(bytes) {
+  if (!bytes || Number.isNaN(bytes)) return null;
+  const mb = bytes / (1024 * 1024);
+  return `${mb.toFixed(1)} MB`;
+}
+
+function formatRelativeTime(isoDate) {
+  if (!isoDate) return null;
+  const diffMs = Date.now() - new Date(isoDate).getTime();
+  const mins = Math.max(1, Math.floor(diffMs / 60000));
+  if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `Updated ${hrs}h ago`;
+  if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
-  return `Updated ${days}d ago`;
+  return `${days}d ago`;
 }
 
 export default function App() {
   const [buildInfo, setBuildInfo] = useState(null);
-  const [loadingInfo, setLoadingInfo] = useState(true);
   const [downloadState, setDownloadState] = useState('idle'); // idle | fetching | downloading | done | error
-  const [downloadMsg, setDownloadMsg] = useState('');
+  const [downloadError, setDownloadError] = useState('');
   const [openFaq, setOpenFaq] = useState(0);
-
-  // Interactive viewport controls
-  const [toneMapping, setToneMapping] = useState('ACES');
-  const [wireframe, setWireframe] = useState(false);
-  const [bloomGlow, setBloomGlow] = useState(true);
-  const [roughness, setRoughness] = useState(0.22);
 
   useEffect(() => {
     let active = true;
     fetch('/api/build-info')
-      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active) setBuildInfo(data);
+        if (active && data && !data.error) setBuildInfo(data);
       })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingInfo(false);
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -137,340 +126,297 @@ export default function App() {
 
   const handleDirectDownload = async () => {
     if (downloadState === 'fetching' || downloadState === 'downloading') return;
+    setDownloadError('');
     setDownloadState('fetching');
-    setDownloadMsg('Preparing latest compiled APK...');
+
     try {
-      const res = await fetch('/api/download-latest-apk', { cache: 'no-store' });
-      if (!res.ok) {
-        const text = await res.text().catch(() => '');
-        throw new Error(text || 'Build server unavailable');
+      const response = await fetch('/api/download-latest-apk', { cache: 'no-store' });
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => ({}));
+        throw new Error(errPayload.error || `Server returned ${response.status}`);
       }
+
       setDownloadState('downloading');
-      setDownloadMsg('Streaming RoModel-latest.apk...');
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const filename = buildInfo?.buildNumber
+        ? `RoModel-build-${buildInfo.buildNumber}.apk`
+        : 'RoModel-latest.apk';
 
-      const blob = await res.blob();
-      const cd = res.headers.get('Content-Disposition') || '';
-      const match = cd.match(/filename="([^"]+)"/);
-      const filename = match ? match[1] : 'RoModel-latest.apk';
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 15000);
 
       setDownloadState('done');
-      setDownloadMsg(`Downloaded ${filename}`);
-      setTimeout(() => {
-        setDownloadState('idle');
-        setDownloadMsg('');
-      }, 4500);
+      setTimeout(() => setDownloadState('idle'), 4500);
     } catch (err) {
+      setDownloadError(err?.message || 'Unable to fetch latest build right now.');
       setDownloadState('error');
-      setDownloadMsg(err.message || 'Could not download latest build.');
-      setTimeout(() => {
-        setDownloadState('idle');
-        setDownloadMsg('');
-      }, 5000);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-studio-bg text-slate-100 relative overflow-x-hidden">
-      {/* Subtle Ambient Glow */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 w-[520px] h-[520px] rounded-full bg-studio-amber/10 blur-[140px]" />
-        <div className="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-studio-cyan/10 blur-[140px]" />
-      </div>
+  const sizeLabel = formatBytes(buildInfo?.sizeBytes);
+  const updatedLabel = formatRelativeTime(buildInfo?.updatedAt);
 
-      {/* Sticky Glass Navbar */}
-      <header className="sticky top-0 z-50 border-b border-studio-border/80 bg-studio-bg/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <a href="#" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-studio-amber to-orange-600 flex items-center justify-center shadow-lg shadow-studio-amber/25">
-              <Box className="w-5 h-5 text-white" />
+  return (
+    <div className="min-h-screen bg-[#0D0F14] text-slate-100">
+      {/* Sticky Glassmorphic Navbar */}
+      <header className="sticky top-0 z-50 border-b border-[#232938]/80 bg-[#0D0F14]/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8">
+          <a href="#" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#EA7600] to-[#FF9224] text-white shadow-lg shadow-[#EA7600]/25">
+              <Box className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-display font-bold text-lg tracking-tight text-white">
+              <span className="font-display text-lg font-bold tracking-tight text-white">
                 RoModel
               </span>
-              <span className="hidden sm:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded bg-studio-elevated text-studio-cyan border border-studio-border">
-                FILAMENT PBR
+              <span className="ml-2 hidden rounded-md border border-[#232938] bg-[#151922] px-1.5 py-0.5 font-mono text-[10px] text-[#38BDF8] sm:inline-block">
+                ANDROID STUDIO
               </span>
             </div>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm text-slate-300">
-            <a href="#viewport" className="hover:text-white transition-colors">
-              Live Viewport
-            </a>
-            <a href="#features" className="hover:text-white transition-colors">
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-300 md:flex">
+            <a href="#features" className="transition hover:text-white">
               Features
             </a>
-            <a href="#architecture" className="hover:text-white transition-colors">
+            <a href="#postfx" className="transition hover:text-white">
+              Post-FX
+            </a>
+            <a href="#architecture" className="transition hover:text-white">
               Architecture
             </a>
-            <a href="#faq" className="hover:text-white transition-colors">
+            <a href="#faq" className="transition hover:text-white">
               FAQ
             </a>
           </nav>
 
           <button
+            type="button"
             onClick={handleDirectDownload}
-            disabled={downloadState === 'fetching' || downloadState === 'downloading'}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-studio-amber hover:bg-studio-amberGlow text-white font-semibold text-sm transition-all shadow-lg shadow-studio-amber/20 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#EA7600] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#FF850A] active:scale-[0.98]"
           >
-            {downloadState === 'fetching' || downloadState === 'downloading' ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Download className="w-4 h-4" />
-            )}
+            <Download className="h-4 w-4" />
             <span>Download APK</span>
           </button>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section id="viewport" className="relative studio-grid-bg border-b border-studio-border/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
-          {/* Left Copy & Direct Download CTA */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-studio-surface border border-studio-border text-xs font-mono text-slate-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              {loadingInfo
-                ? 'Checking latest automated build...'
-                : buildInfo?.available
-                ? `Latest Build #${buildInfo.buildNumber} • ${buildInfo.shortSha} • ${timeAgo(buildInfo.updatedAt)}`
-                : 'Android 3D Studio • Vulkan & OpenGL ES'}
+      <section className="studio-grid relative overflow-hidden border-b border-[#232938]">
+        <div className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-[#EA7600]/10 blur-[120px]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:py-24">
+          {/* Left Copy + Direct Download Card */}
+          <div className="lg:col-span-6">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#232938] bg-[#151922]/90 px-3.5 py-1.5 font-mono text-xs text-slate-300">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#EA7600]" />
+              <span>Filament 1.69.5 • Vulkan PBR • C++17 NDK</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.06]">
-              Desktop-Class <span className="text-studio-amber">3D Modeling</span> &amp; PBR
-              Studio for Android.
+            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Desktop-Class 3D Studio.{' '}
+              <span className="bg-gradient-to-r from-[#EA7600] via-[#FF9B3D] to-[#38BDF8] bg-clip-text text-transparent">
+                Built for Android.
+              </span>
             </h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
-              Model, sculpt, rig R6/R15 characters, light scenes with real-time Google Filament
-              1.69.5 PBR shadows, and export directly to Blender or Roblox Studio — all in a
-              landscape-first Material You workspace.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Model, sculpt, rig R6/R15 characters, light scenes with 4096px shadows, and export
+              directly to <span className="font-mono text-slate-100">.rbxm</span>,{' '}
+              <span className="font-mono text-slate-100">.glb</span>, and{' '}
+              <span className="font-mono text-slate-100">.obj</span> — all in a landscape-first
+              Material You workspace.
             </p>
 
-            {/* Primary Blender-Style Download Card */}
-            <div className="glass-card rounded-2xl p-5 max-w-xl space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            {/* Blender-Style Direct Download Card */}
+            <div className="glass-panel amber-glow mt-8 rounded-2xl p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <button
+                  type="button"
                   onClick={handleDirectDownload}
                   disabled={downloadState === 'fetching' || downloadState === 'downloading'}
-                  className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-studio-amber to-orange-500 hover:from-studio-amberGlow hover:to-studio-amber text-white font-display font-bold text-base shadow-xl shadow-studio-amber/25 transition-all active:scale-[0.99] disabled:opacity-70"
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#EA7600] to-[#FF8A1E] px-6 py-3.5 font-display text-base font-bold text-white shadow-lg shadow-[#EA7600]/30 transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 sm:w-auto"
                 >
                   {downloadState === 'fetching' || downloadState === 'downloading' ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                   ) : downloadState === 'done' ? (
-                    <CheckCircle2 className="w-5 h-5" />
+                    <CheckCircle2 className="h-5 w-5" />
                   ) : (
-                    <Download className="w-5 h-5" />
+                    <Download className="h-5 w-5" />
                   )}
                   <span>
-                    {downloadState === 'fetching'
-                      ? 'Fetching Latest Build...'
-                      : downloadState === 'downloading'
-                      ? 'Downloading APK...'
-                      : downloadState === 'done'
-                      ? 'Download Started!'
-                      : 'Download RoModel APK'}
+                    {downloadState === 'fetching' && 'Fetching latest build…'}
+                    {downloadState === 'downloading' && 'Downloading APK…'}
+                    {downloadState === 'done' && 'Download Started!'}
+                    {(downloadState === 'idle' || downloadState === 'error') &&
+                      'Download RoModel APK'}
                   </span>
                 </button>
+
+                <div className="flex items-center gap-2 font-mono text-xs text-slate-400">
+                  <Smartphone className="h-4 w-4 text-[#38BDF8]" />
+                  <span>Direct Install • No Redirect</span>
+                </div>
               </div>
 
-              {downloadMsg && (
-                <p
-                  className={`text-xs font-mono ${
-                    downloadState === 'error' ? 'text-rose-400' : 'text-studio-cyan'
-                  }`}
-                >
-                  {downloadMsg}
-                </p>
+              {/* Live Build Metadata Strip */}
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-[#232938] pt-3.5 font-mono text-xs text-slate-400">
+                <span className="text-slate-200">
+                  {buildInfo?.buildNumber ? `Build #${buildInfo.buildNumber}` : 'Latest CI Build'}
+                </span>
+                <span>•</span>
+                <span>Universal APK</span>
+                {sizeLabel && (
+                  <>
+                    <span>•</span>
+                    <span>{sizeLabel}</span>
+                  </>
+                )}
+                {updatedLabel && (
+                  <>
+                    <span>•</span>
+                    <span>Updated {updatedLabel}</span>
+                  </>
+                )}
+                {buildInfo?.shortSha && (
+                  <>
+                    <span>•</span>
+                    <span className="text-[#38BDF8]">{buildInfo.shortSha}</span>
+                  </>
+                )}
+              </div>
+
+              {downloadState === 'error' && (
+                <div className="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{downloadError}</span>
+                </div>
               )}
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-400 pt-1">
-                <span className="inline-flex items-center gap-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-studio-cyan" />
-                  {buildInfo?.minAndroid || 'Android 8.0+'}
-                </span>
-                <span>•</span>
-                <span>{buildInfo?.sizeFormatted || 'Universal APK'}</span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  Direct Build Download
-                </span>
-              </div>
             </div>
           </div>
 
-          {/* Right Interactive 3D Viewport Showcase */}
+          {/* Right Interactive 3D Viewport */}
           <div className="lg:col-span-6">
-            <div className="glass-card rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
-              {/* Viewport Top Bar */}
-              <div className="px-4 py-2.5 border-b border-studio-border bg-studio-bg/70 flex items-center justify-between text-xs font-mono">
-                <div className="flex items-center gap-2 text-slate-300">
-                  <span className="w-2.5 h-2.5 rounded-full bg-studio-amber" />
-                  <span>Viewport • Interactive PBR Preview</span>
-                </div>
-                <span className="text-slate-400">Drag to Orbit</span>
-              </div>
-
-              {/* 3D Canvas */}
-              <div className="h-[340px] sm:h-[400px] bg-gradient-to-b from-[#11151E] to-[#0B0D12] relative">
-                <StudioViewport3D
-                  toneMapping={toneMapping}
-                  wireframe={wireframe}
-                  bloomGlow={bloomGlow}
-                  roughness={roughness}
-                />
-                <div className="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded bg-black/55 border border-white/10 text-[11px] font-mono text-slate-300">
-                  Tone: {toneMapping} • Roughness: {roughness.toFixed(2)} •{' '}
-                  {wireframe ? 'Wireframe' : 'PBR Shaded'}
-                </div>
-              </div>
-
-              {/* Live Post-Processing Controls */}
-              <div className="p-4 border-t border-studio-border bg-studio-surface/90 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-1.5">
-                  <Sliders className="w-3.5 h-3.5 text-studio-amber mr-1" />
-                  {['ACES', 'AgX', 'Filmic', 'Linear'].map((tm) => (
-                    <button
-                      key={tm}
-                      onClick={() => setToneMapping(tm)}
-                      className={`px-2.5 py-1 rounded font-mono transition-colors ${
-                        toneMapping === tm
-                          ? 'bg-studio-amber text-white font-semibold'
-                          : 'bg-studio-elevated text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {tm}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setWireframe((w) => !w)}
-                    className={`px-2.5 py-1 rounded font-mono border transition-colors ${
-                      wireframe
-                        ? 'border-studio-cyan bg-studio-cyan/15 text-studio-cyan'
-                        : 'border-studio-border bg-studio-elevated text-slate-300'
-                    }`}
-                  >
-                    Wireframe
-                  </button>
-                  <button
-                    onClick={() => setBloomGlow((b) => !b)}
-                    className={`px-2.5 py-1 rounded font-mono border transition-colors ${
-                      bloomGlow
-                        ? 'border-studio-amber bg-studio-amber/15 text-studio-amberGlow'
-                        : 'border-studio-border bg-studio-elevated text-slate-300'
-                    }`}
-                  >
-                    Studio Glow
-                  </button>
-                  <input
-                    type="range"
-                    min="0.05"
-                    max="0.9"
-                    step="0.05"
-                    value={roughness}
-                    onChange={(e) => setRoughness(parseFloat(e.target.value))}
-                    aria-label="Material roughness"
-                    className="w-20 accent-[#EA7600]"
-                  />
-                </div>
-              </div>
-            </div>
+            <ViewportHero3D />
           </div>
         </div>
       </section>
 
-      {/* Bento Feature Showcase */}
-      <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
-        <div className="max-w-2xl mb-12">
-          <p className="text-xs font-mono uppercase tracking-widest text-studio-amber mb-2">
-            Engineered for Mobile Creators
+      {/* Bento Feature Grid */}
+      <section id="features" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="mb-12 max-w-2xl">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#EA7600]">
+            Studio Toolset
           </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Everything you expect from a desktop 3D suite — in your pocket.
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Everything you expect from a real 3D viewport.
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {FEATURES.map((f) => {
-            const Icon = f.icon;
+        <div className="grid gap-4 md:grid-cols-3">
+          {FEATURES.map((feat) => {
+            const Icon = feat.icon;
             return (
               <div
-                key={f.title}
-                className={`glass-card rounded-2xl p-6 transition-all duration-200 ${f.span}`}
+                key={feat.title}
+                className={`glass-panel group rounded-2xl p-6 transition hover:border-slate-600 ${feat.span}`}
               >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-studio-elevated border border-studio-border flex items-center justify-center text-studio-amber">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-studio-bg border border-studio-border text-studio-cyan">
-                    {f.badge}
-                  </span>
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#232938] bg-[#0D0F14]">
+                  <Icon className={`h-5 w-5 ${feat.accent}`} />
                 </div>
-                <h3 className="font-display text-xl font-bold text-white mb-2">{f.title}</h3>
-                <p className="text-sm text-slate-300 leading-relaxed">{f.description}</p>
+                <h3 className="font-display text-xl font-bold text-white">{feat.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{feat.desc}</p>
               </div>
             );
           })}
         </div>
       </section>
 
+      {/* Interactive Post-Processing Pipeline */}
+      <section id="postfx" className="border-y border-[#232938] bg-[#0A0C10]">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+          <div className="mb-10 max-w-2xl">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
+              Real-Time Post-FX
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Switch tone mappers &amp; passes live.
+            </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Toggle ACES, AgX, Filmic, Linear, Bloom, SSAO, Vignette, and FXAA directly inside
+              your mobile viewport.
+            </p>
+          </div>
+          <PostFxPreview />
+        </div>
+      </section>
+
       {/* Architecture Spec Strip */}
-      <section
-        id="architecture"
-        className="border-y border-studio-border bg-studio-surface/60 py-14"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {SPECS.map((s) => (
-              <div key={s.label} className="space-y-1">
-                <p className="text-xs font-mono uppercase tracking-wider text-studio-amber">
-                  {s.label}
+      <section id="architecture" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <div className="glass-panel cyan-glow rounded-2xl p-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-[#38BDF8]">
+                Engine Architecture
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
+                Zero-compromise native mobile stack.
+              </h2>
+            </div>
+            <span className="font-mono text-xs text-slate-400">
+              com.logosforgestudios.romodel
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SPECS.map((spec) => (
+              <div
+                key={spec.label}
+                className="rounded-xl border border-[#232938] bg-[#0D0F14]/75 p-4"
+              >
+                <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                  {spec.label}
                 </p>
-                <p className="font-mono text-sm text-slate-100">{s.value}</p>
+                <p className="mt-1.5 font-display text-sm font-semibold text-white">
+                  {spec.value}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ Section */}
-      <section id="faq" className="max-w-3xl mx-auto px-4 sm:px-6 py-20">
-        <h2 className="font-display text-3xl font-bold text-white tracking-tight text-center mb-10">
-          Frequently Asked Questions
-        </h2>
+      {/* FAQ Accordion */}
+      <section id="faq" className="mx-auto max-w-4xl px-5 pb-24 sm:px-8">
+        <div className="mb-8 text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#EA7600]">FAQ</p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-white">Common Questions</h2>
+        </div>
+
         <div className="space-y-3">
           {FAQS.map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
-              <div key={item.q} className="glass-card rounded-xl overflow-hidden">
+              <div key={item.q} className="glass-panel overflow-hidden rounded-xl">
                 <button
+                  type="button"
                   onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  className="w-full px-5 py-4 flex items-center justify-between text-left"
+                  className="flex w-full items-center justify-between px-5 py-4 text-left"
                 >
-                  <span className="font-semibold text-white text-sm sm:text-base">{item.q}</span>
+                  <span className="font-display text-base font-semibold text-white">{item.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 text-slate-400 transition-transform ${
-                      isOpen ? 'rotate-180 text-studio-amber' : ''
+                    className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
+                      isOpen ? 'rotate-180 text-[#EA7600]' : ''
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-4 text-sm text-slate-300 leading-relaxed border-t border-studio-border/60 pt-3">
+                  <div className="border-t border-[#232938] px-5 py-4 text-sm leading-relaxed text-slate-400">
                     {item.a}
                   </div>
                 )}
@@ -481,14 +427,14 @@ export default function App() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-studio-border py-10 text-center text-xs text-slate-400 font-mono">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="border-t border-[#232938] bg-[#0A0C10]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-xs text-slate-500 sm:flex-row sm:px-8">
           <div className="flex items-center gap-2">
-            <Box className="w-4 h-4 text-studio-amber" />
-            <span className="text-slate-200 font-semibold">RoModel Studio</span>
+            <Box className="h-4 w-4 text-[#EA7600]" />
+            <span className="font-display font-semibold text-slate-300">RoModel Studio</span>
             <span>• LogosForge Studios</span>
           </div>
-          <p>© {new Date().getFullYear()} RoModel. All Rights Reserved.</p>
+          <p className="font-mono">Direct Latest-Build Delivery • Android 8.0+</p>
         </div>
       </footer>
     </div>
